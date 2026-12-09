@@ -1,4 +1,4 @@
-const acciones = new Set(['consultar','crearEquipo','unirEquipo','renovarInvitacion','confirmarEquipo','salirEquipo','descargar','entregar']);
+const acciones = new Set(['consultar','crearEquipo','unirEquipo','renovarInvitacion','confirmarEquipo','salirEquipo','descargar','entregar','comprobante']);
 const maxBody=7500000;
 function respuesta(obj,status=200){return new Response(JSON.stringify(obj),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});}
 export async function onRequest({request,env,params}){
@@ -7,7 +7,7 @@ export async function onRequest({request,env,params}){
  if(origen&&origen!==new URL(request.url).origin)return respuesta({ok:false,error:'Origen no autorizado.'},403);
  const accion=params.accion;
  if(!acciones.has(accion))return respuesta({ok:false,error:'Operación no permitida.'},404);
- const url=env.PEM3_APPS_SCRIPT_URL, secreto=env.PEM3_CLAVE_API;
+ const url=typeof env.PEM3_APPS_SCRIPT_URL==='string'?env.PEM3_APPS_SCRIPT_URL.trim():env.PEM3_APPS_SCRIPT_URL, secreto=env.PEM3_CLAVE_API;
  if(typeof url!=='string'||!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)||typeof secreto!=='string'||secreto.length<32||secreto.length>200)return respuesta({ok:false,error:'Portal aún no configurado. Contacta al facilitador.'},503);
  if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))return respuesta({ok:false,error:'Formato no admitido.'},415);
  if(Number(request.headers.get('Content-Length')||0)>maxBody)return respuesta({ok:false,error:'Archivo demasiado grande.'},413);
